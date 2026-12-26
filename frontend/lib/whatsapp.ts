@@ -1,4 +1,4 @@
-import type { Order, OrderStatus } from "@/shared/types/database";
+import type { Order, OrderStatus } from "@backend/types/database";
 
 export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
   pending: "Pendiente",

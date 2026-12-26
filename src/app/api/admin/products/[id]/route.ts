@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { requireAdminOperator } from "@/backend/lib/admin-guard";
-import { getSupabaseServerClient } from "@/backend/lib/supabase-server";
-import { isValidCategory3D } from "@/shared/lib/validation";
+import { requireAdminOperator } from "@backend/lib/admin-guard";
+import { getSupabaseServerClient } from "@backend/lib/supabase-server";
+import { isValidCategory3D } from "@frontend/lib/validation";
 
 export async function PATCH(
   req: NextRequest,
@@ -23,6 +23,9 @@ export async function PATCH(
     if (body.price_usd !== undefined) updates.price_usd = Math.max(0, Number(body.price_usd));
     if (body.cost_usd !== undefined) updates.cost_usd = Math.max(0, Number(body.cost_usd));
     if (body.stock !== undefined) updates.stock = Math.max(0, Math.floor(Number(body.stock)));
+    if (body.restock_qty !== undefined) {
+      updates.restock_qty = Math.max(0, Math.floor(Number(body.restock_qty) || 0));
+    }
     if (body.low_stock_threshold !== undefined) {
       updates.low_stock_threshold = Math.max(0, Math.floor(Number(body.low_stock_threshold)));
     }

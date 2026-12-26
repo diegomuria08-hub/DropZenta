@@ -1,5 +1,5 @@
-import { decryptField, encryptField } from "@/backend/lib/crypto";
-import type { Order, PaymentMethod, Supplier } from "@/shared/types/database";
+import { decryptField, encryptField } from "@backend/lib/crypto";
+import type { Order, PaymentMethod, Supplier } from "@backend/types/database";
 
 export function generateOrderCode(now: Date = new Date()): string {
   const y = now.getUTCFullYear();
@@ -55,6 +55,14 @@ export function mapOrderFromDb(
       String(row.customer_phone_enc ?? ""),
       encryptionKey
     ),
+    customer_id_doc: decryptField(
+      String(row.customer_id_doc_enc ?? ""),
+      encryptionKey
+    ),
+    customer_age:
+      row.customer_age !== null && row.customer_age !== undefined
+        ? Number(row.customer_age)
+        : null,
     delivery_lat:
       row.delivery_lat !== null && row.delivery_lat !== undefined
         ? Number(row.delivery_lat)
@@ -84,11 +92,15 @@ export function mapOrderFromDb(
 }
 
 export function prepareEncryptedOrderFields(
-  input: { customerPhone: string; deliveryAddress: string },
+  input: { customerPhone: string; customerIdDoc?: string; deliveryAddress: string },
   encryptionKey?: string
 ) {
   return {
     customer_phone_enc: encryptField(input.customerPhone.trim(), encryptionKey),
+    customer_id_doc_enc: encryptField(
+      (input.customerIdDoc ?? "").trim(),
+      encryptionKey
+    ),
     delivery_address_enc: encryptField(
       (input.deliveryAddress ?? "").trim(),
       encryptionKey

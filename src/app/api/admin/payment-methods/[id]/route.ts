@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { requireAdminOperator } from "@/backend/lib/admin-guard";
-import { encryptField } from "@/backend/lib/crypto";
-import { mapPaymentMethodFromDb } from "@/backend/lib/store-service";
-import { getSupabaseServerClient } from "@/backend/lib/supabase-server";
-import { isValidPaymentType } from "@/shared/lib/validation";
+import { requireAdminOperator } from "@backend/lib/admin-guard";
+import { encryptField } from "@backend/lib/crypto";
+import { mapPaymentMethodFromDb } from "@backend/lib/store-service";
+import { getSupabaseServerClient } from "@backend/lib/supabase-server";
+import { isValidPaymentType } from "@frontend/lib/validation";
 
 export async function PATCH(
   req: NextRequest,

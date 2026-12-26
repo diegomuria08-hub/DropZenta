@@ -37,6 +37,7 @@ export interface Product {
   price_usd: number;
   cost_usd: number;
   stock: number;
+  restock_qty?: number;
   low_stock_threshold?: number;
   image_url: string;
   gallery_images?: string[];
@@ -87,6 +88,8 @@ export interface Order {
   customer_first_name: string;
   customer_last_name: string;
   customer_phone: string;
+  customer_id_doc?: string;
+  customer_age?: number | null;
   delivery_lat: number | null;
   delivery_lng: number | null;
   delivery_address: string;
@@ -110,6 +113,14 @@ export interface StoreSettings {
   contact_email: string;
   instagram_handle: string;
   order_auto_delete_days?: number;
+  batch_reinvestment_target_usd?: number;
+  reinvestment_percent?: number;
+  partner_1_name?: string;
+  partner_1_pct?: number;
+  partner_2_name?: string;
+  partner_2_pct?: number;
+  partner_3_name?: string;
+  partner_3_pct?: number;
   updated_at: string;
 }
 

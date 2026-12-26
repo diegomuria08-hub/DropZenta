@@ -1,8 +1,9 @@
 "use client";
 
-import React, { Suspense, useRef, useState } from "react";
+import React, { Suspense, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import {
+  Center,
   ContactShadows,
   Environment,
   Float,
@@ -13,8 +14,8 @@ import {
 } from "@react-three/drei";
 import * as THREE from "three";
 import { Box, Lock, RotateCcw, Sparkles, Unlock } from "lucide-react";
-import type { Category3D } from "@/shared/types/database";
-import { inferCategory3DFromName } from "@/shared/lib/validation";
+import type { Category3D } from "@backend/types/database";
+import { inferCategory3DFromName } from "@frontend/lib/validation";
 
 interface ModelProps {
   category: Category3D;
@@ -317,12 +318,31 @@ function CustomGltfModel({
 }) {
   const { scene } = useGLTF(url);
   const ref = useRef<THREE.Group>(null);
+
+  // Clone and normalize scale so any uploaded .glb fits the viewer cleanly
+  const { clonedScene, normalizedScale } = useMemo(() => {
+    const clone = scene.clone(true);
+    const box = new THREE.Box3().setFromObject(clone);
+    const size = new THREE.Vector3();
+    box.getSize(size);
+    const maxDim = Math.max(size.x, size.y, size.z, 0.001);
+    const scale = 2.2 / maxDim;
+    return { clonedScene: clone, normalizedScale: scale };
+  }, [scene]);
+
   useFrame((_, delta) => {
     if (ref.current && autoRotate) {
       ref.current.rotation.y += delta * 0.4;
     }
   });
-  return <primitive ref={ref} object={scene} scale={1.45} />;
+
+  return (
+    <group ref={ref}>
+      <Center>
+        <primitive object={clonedScene} scale={normalizedScale} />
+      </Center>
+    </group>
+  );
 }
 
 interface Product3DViewerProps {

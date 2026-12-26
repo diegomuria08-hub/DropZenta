@@ -13,6 +13,8 @@ const nextConfig = {
   },
   webpack: (config) => {
     config.resolve.alias["@"] = path.resolve(process.cwd(), "src");
+    config.resolve.alias["@frontend"] = path.resolve(process.cwd(), "frontend");
+    config.resolve.alias["@backend"] = path.resolve(process.cwd(), "backend");
     return config;
   },
 };

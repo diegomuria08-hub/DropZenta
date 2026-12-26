@@ -9,7 +9,7 @@ import {
   Upload,
   X,
 } from "lucide-react";
-import type { PaymentMethod, PublicProduct } from "@/shared/types/database";
+import type { PaymentMethod, PublicProduct } from "@backend/types/database";
 
 interface CheckoutModalProps {
   product: PublicProduct | null;
@@ -29,6 +29,8 @@ export function CheckoutModal({
   const [quantity, setQuantity] = useState(1);
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
+  const [idDoc, setIdDoc] = useState("");
+  const [age, setAge] = useState("");
   const [phone, setPhone] = useState("");
   const [selectedPaymentId, setSelectedPaymentId] = useState(
     paymentMethods[0]?.id ?? ""
@@ -118,6 +120,8 @@ export function CheckoutModal({
         body: JSON.stringify({
           customerFirstName: firstName,
           customerLastName: lastName,
+          customerIdDoc: idDoc,
+          customerAge: Number(age),
           customerPhone: phone,
           deliveryLat,
           deliveryLng,
@@ -147,7 +151,7 @@ export function CheckoutModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/80 p-0 sm:p-4 backdrop-blur-md">
-      <div className="relative max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-t-3xl sm:rounded-3xl border border-[#1e2923] bg-[#0a0c0b] p-5 sm:p-6 shadow-2xl">
+      <div className="relative max-h-[92dvh] w-full max-w-xl overflow-y-auto rounded-t-3xl sm:rounded-3xl border border-[#1e2923] bg-[#0a0c0b] p-4 sm:p-6 shadow-2xl">
         <button
           type="button"
           onClick={onClose}
@@ -179,14 +183,14 @@ export function CheckoutModal({
                 `Hola DropZenta, notifico mi compra:\n` +
                   `• Código: ${successOrder.orderCode}\n` +
                   `• Cliente: ${firstName} ${lastName}\n` +
+                  `• C.I.: ${idDoc} · Edad: ${age} años\n` +
                   `• Teléfono: ${phone}\n` +
                   `• Producto: ${quantity}x ${product.name}\n` +
                   `• Total: $${successOrder.totalUsd.toFixed(2)} (${activePayment?.name ?? ""})\n` +
                   (deliveryLat !== null && deliveryLng !== null
                     ? `• GPS: https://maps.google.com/?q=${deliveryLat},${deliveryLng}\n`
                     : "") +
-                  (deliveryAddress ? `• Dirección: ${deliveryAddress}\n` : "") +
-                  `• Voucher: ${successOrder.voucherUrl}`
+                  (deliveryAddress ? `• Dirección: ${deliveryAddress}` : "")
               )}`}
               target="_blank"
               rel="noreferrer"
@@ -256,6 +260,24 @@ export function CheckoutModal({
                 placeholder="Apellido"
                 value={lastName}
                 onChange={(e) => setLastName(e.target.value)}
+                className="w-full rounded-xl border border-zinc-800 bg-zinc-900 px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-[#39ff14] focus:outline-none"
+              />
+              <input
+                type="text"
+                required
+                placeholder="Cédula (ej. V-12345678)"
+                value={idDoc}
+                onChange={(e) => setIdDoc(e.target.value)}
+                className="w-full rounded-xl border border-zinc-800 bg-zinc-900 px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-[#39ff14] focus:outline-none"
+              />
+              <input
+                type="number"
+                required
+                min={10}
+                max={120}
+                placeholder="Edad"
+                value={age}
+                onChange={(e) => setAge(e.target.value)}
                 className="w-full rounded-xl border border-zinc-800 bg-zinc-900 px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-[#39ff14] focus:outline-none"
               />
             </div>

@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { Box, ChevronLeft, ChevronRight, ShoppingBag, X } from "lucide-react";
-import type { PublicProduct } from "@/shared/types/database";
+import type { PublicProduct } from "@backend/types/database";
 
 interface ProductGalleryModalProps {
   product: PublicProduct | null;
@@ -37,8 +37,8 @@ export function ProductGalleryModal({
     setActiveIndex((prev) => (prev + 1) % images.length);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-3 sm:p-6 backdrop-blur-md">
-      <div className="relative flex w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-[#1e2923] bg-[#0a0c0b] shadow-2xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-2 sm:p-6 backdrop-blur-md">
+      <div className="relative flex max-h-[94dvh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-[#1e2923] bg-[#0a0c0b] shadow-2xl">
         {/* Top bar */}
         <div className="flex items-center justify-between border-b border-[#1e2923] px-5 py-3.5">
           <div>

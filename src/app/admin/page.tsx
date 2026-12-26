@@ -12,6 +12,7 @@ import {
   MapPin,
   MessageCircle,
   Package,
+  PiggyBank,
   Plus,
   Radio,
   RefreshCw,
@@ -23,11 +24,12 @@ import {
   Upload,
   Users,
 } from "lucide-react";
-import { getSupabaseBrowserClient } from "@/frontend/lib/supabase-client";
+import { getSupabaseBrowserClient } from "@frontend/lib/supabase-client";
+import { FinanceTab } from "@frontend/components/admin/FinanceTab";
 import {
   ORDER_STATUS_LABELS,
   buildCustomerWhatsAppUrl,
-} from "@/frontend/lib/whatsapp";
+} from "@frontend/lib/whatsapp";
 import type {
   AdminAnalytics,
   AdminOperator,
@@ -39,9 +41,9 @@ import type {
   Product,
   StoreSettings,
   Supplier,
-} from "@/shared/types/database";
+} from "@backend/types/database";
 
-type AdminTab = "orders" | "products" | "payments" | "suppliers" | "settings";
+type AdminTab = "orders" | "finance" | "products" | "payments" | "suppliers" | "settings";
 
 interface PresencePeer {
   operatorId: string;
@@ -90,6 +92,8 @@ export default function AdminPage() {
     supplier_id: "",
   });
   const [uploadingProdImg, setUploadingProdImg] = useState(false);
+  const [uploadingModel, setUploadingModel] = useState(false);
+  const [modelUploadError, setModelUploadError] = useState("");
 
   const [newPayment, setNewPayment] = useState({
     name: "",
@@ -332,6 +336,66 @@ export default function AdminPage() {
     }
   };
 
+  const handleNewModelUpload = async (file: File) => {
+    setModelUploadError("");
+    setUploadingModel(true);
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      const res = await fetch("/api/admin/upload/model", {
+        method: "POST",
+        body: fd,
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setModelUploadError(data.error || "Error subiendo modelo 3D.");
+        return;
+      }
+      if (data.url) {
+        setNewProd((p) => ({ ...p, model_3d_url: data.url }));
+      }
+    } finally {
+      setUploadingModel(false);
+    }
+  };
+
+  const handleExistingModelUpload = async (product: Product, file: File) => {
+    setModelUploadError("");
+    setUploadingModel(true);
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      const upRes = await fetch("/api/admin/upload/model", {
+        method: "POST",
+        body: fd,
+      });
+      const upData = await upRes.json();
+      if (!upRes.ok || !upData.url) {
+        setModelUploadError(upData.error || "Error subiendo modelo 3D.");
+        return;
+      }
+      await fetch(`/api/admin/products/${product.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ model_3d_url: upData.url }),
+      });
+      await loadDashboard();
+      await broadcastSync(`subió modelo 3D (.glb) de ${product.name}`);
+    } finally {
+      setUploadingModel(false);
+    }
+  };
+
+  const handleRemoveExistingModel = async (product: Product) => {
+    await fetch(`/api/admin/products/${product.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ model_3d_url: null }),
+    });
+    await loadDashboard();
+    await broadcastSync(`quitó el modelo 3D de ${product.name}`);
+  };
+
   const handleExistingGalleryUpload = async (product: Product, files: FileList) => {
     setUploadingProdImg(true);
     try {
@@ -406,15 +470,29 @@ export default function AdminPage() {
     }
   };
 
-  const handleUpdateStock = async (product: Product, delta: number) => {
+  const stockTimersRef = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
+
+  const handleUpdateStock = (product: Product, delta: number) => {
     const nextStock = Math.max(0, product.stock + delta);
-    await fetch(`/api/admin/products/${product.id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ stock: nextStock }),
-    });
-    await loadDashboard();
-    await broadcastSync(`actualizó stock de ${product.name} a ${nextStock}`);
+    // 0ms optimistic UI update
+    setProducts((prev) =>
+      prev.map((p) => (p.id === product.id ? { ...p, stock: nextStock } : p))
+    );
+    if (stockTimersRef.current[product.id]) {
+      clearTimeout(stockTimersRef.current[product.id]);
+    }
+    stockTimersRef.current[product.id] = setTimeout(async () => {
+      try {
+        await fetch(`/api/admin/products/${product.id}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ stock: nextStock }),
+        });
+        await broadcastSync(`actualizó stock de ${product.name} a ${nextStock}`);
+      } finally {
+        delete stockTimersRef.current[product.id];
+      }
+    }, 250);
   };
 
   const handleUpdateThreshold = async (product: Product, threshold: number) => {
@@ -808,11 +886,12 @@ export default function AdminPage() {
           </div>
         )}
 
-        {/* Navigation Tabs */}
-        <div className="flex flex-wrap gap-2 border-b border-[#1e2923] pb-3">
+        {/* Navigation Tabs (mobile-first horizontal scroll, zero awkward wrapping) */}
+        <div className="flex overflow-x-auto gap-2 border-b border-[#1e2923] pb-3 -mx-4 px-4 sm:mx-0 sm:px-0">
           {(
             [
               { id: "orders", label: "Pedidos & Vouchers", icon: ShoppingCart },
+              { id: "finance", label: "Finanzas & Socios", icon: PiggyBank },
               { id: "products", label: "Inventario 3D", icon: Package },
               { id: "payments", label: "Métodos de Pago", icon: CreditCard },
               { id: "suppliers", label: "Proveedores", icon: Truck },
@@ -826,7 +905,7 @@ export default function AdminPage() {
                 setActiveTab(tab.id);
                 setFocusLabel(`En ${tab.label}`);
               }}
-              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition ${
+              className={`flex-shrink-0 inline-flex items-center gap-2 rounded-xl px-3.5 sm:px-4 py-2.5 text-xs font-bold transition ${
                 activeTab === tab.id
                   ? "bg-[#39ff14] text-black"
                   : "border border-zinc-800 bg-zinc-900 text-zinc-300 hover:border-[#39ff14]/50"
@@ -837,6 +916,18 @@ export default function AdminPage() {
             </button>
           ))}
         </div>
+
+        {/* Tab: Finance, Reinvestment & 3-Partner Profit Split */}
+        {activeTab === "finance" && (
+          <FinanceTab
+            orders={orders}
+            products={products}
+            settings={settings}
+            onSaved={async (msg) => {
+              await broadcastSync(msg);
+            }}
+          />
+        )}
 
         {/* Tab: Orders */}
         {activeTab === "orders" && (
@@ -905,8 +996,14 @@ export default function AdminPage() {
                         {order.customer_first_name} {order.customer_last_name}
                       </h3>
                       <p className="text-xs text-zinc-400">
-                        Tel: <strong className="text-zinc-200">{order.customer_phone}</strong> ·{" "}
-                        Método: {order.payment_method_name}
+                        Tel: <strong className="text-zinc-200">{order.customer_phone}</strong>
+                        {order.customer_id_doc && (
+                          <> · C.I.: <strong className="text-zinc-200">{order.customer_id_doc}</strong></>
+                        )}
+                        {order.customer_age !== null && order.customer_age !== undefined && (
+                          <> · Edad: <strong className="text-zinc-200">{order.customer_age}</strong></>
+                        )}
+                        {" "}· Método: {order.payment_method_name}
                       </p>
                       {order.handled_by && (
                         <p className="text-[11px] text-emerald-400 mt-0.5">
@@ -1097,13 +1194,28 @@ export default function AdminPage() {
                 />
               </div>
 
-              <input
-                type="url"
-                placeholder="URL modelo 3D .glb (opcional, para 3D 4K real)"
-                value={newProd.model_3d_url}
-                onChange={(e) => setNewProd({ ...newProd, model_3d_url: e.target.value })}
-                className="w-full rounded-xl border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-white"
-              />
+              <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-emerald-500/40 bg-emerald-500/5 p-2.5 text-xs text-emerald-200 hover:border-[#39ff14]">
+                <Upload className="h-4 w-4 text-[#39ff14]" />
+                <span>
+                  {uploadingModel
+                    ? "Subiendo modelo 3D (.glb)..."
+                    : newProd.model_3d_url
+                      ? "✓ Modelo 3D (.glb) cargado"
+                      : "3. Subir Modelo 3D (.glb / .gltf, máx. 30MB)"}
+                </span>
+                <input
+                  type="file"
+                  accept=".glb,.gltf,model/gltf-binary,model/gltf+json"
+                  className="hidden"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    if (f) handleNewModelUpload(f);
+                  }}
+                />
+              </label>
+              {modelUploadError && (
+                <p className="text-[11px] text-red-400">{modelUploadError}</p>
+              )}
 
               <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-[#39ff14]/50 bg-[#39ff14]/5 p-3 text-xs text-white hover:border-[#39ff14]">
                 <Upload className="h-4 w-4 text-[#39ff14]" />
@@ -1210,6 +1322,28 @@ export default function AdminPage() {
                             }}
                           />
                         </label>
+                        <label className="inline-flex cursor-pointer items-center gap-1 rounded border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-1 text-[10px] font-semibold text-emerald-300 hover:border-[#39ff14]">
+                          <Upload className="h-3 w-3" />
+                          {p.model_3d_url ? "Cambiar .glb" : "Subir .glb 3D"}
+                          <input
+                            type="file"
+                            accept=".glb,.gltf,model/gltf-binary,model/gltf+json"
+                            className="hidden"
+                            onChange={(e) => {
+                              const f = e.target.files?.[0];
+                              if (f) handleExistingModelUpload(p, f);
+                            }}
+                          />
+                        </label>
+                        {p.model_3d_url && (
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveExistingModel(p)}
+                            className="rounded border border-red-500/40 bg-red-500/10 px-2 py-1 text-[10px] font-semibold text-red-300 hover:bg-red-500/20"
+                          >
+                            Quitar .glb
+                          </button>
+                        )}
                       </div>
                       {p.gallery_images && p.gallery_images.length > 0 && (
                         <div className="mt-2 flex flex-wrap gap-1.5">

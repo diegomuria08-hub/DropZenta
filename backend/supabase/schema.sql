@@ -25,6 +25,7 @@ CREATE TABLE IF NOT EXISTS public.products (
   price_usd numeric(12,2) NOT NULL CHECK (price_usd >= 0),
   cost_usd numeric(12,2) NOT NULL CHECK (cost_usd >= 0),
   stock integer NOT NULL DEFAULT 0 CHECK (stock >= 0),
+  restock_qty integer NOT NULL DEFAULT 0 CHECK (restock_qty >= 0),
   low_stock_threshold integer NOT NULL DEFAULT 3 CHECK (low_stock_threshold >= 0),
   image_url text NOT NULL DEFAULT '',
   gallery_images jsonb NOT NULL DEFAULT '[]'::jsonb,
@@ -54,6 +55,8 @@ CREATE TABLE IF NOT EXISTS public.orders (
   customer_first_name text NOT NULL,
   customer_last_name text NOT NULL,
   customer_phone_enc text NOT NULL,
+  customer_id_doc_enc text NOT NULL DEFAULT '',
+  customer_age integer CHECK (customer_age IS NULL OR (customer_age >= 10 AND customer_age <= 120)),
   delivery_lat numeric(10,7),
   delivery_lng numeric(10,7),
   delivery_address_enc text NOT NULL DEFAULT '',
@@ -89,6 +92,14 @@ CREATE TABLE IF NOT EXISTS public.store_settings (
   contact_email text NOT NULL DEFAULT 'ventas@dropzenta.com',
   instagram_handle text NOT NULL DEFAULT '@dropzenta',
   order_auto_delete_days integer NOT NULL DEFAULT 0 CHECK (order_auto_delete_days >= 0),
+  batch_reinvestment_target_usd numeric(12,2) NOT NULL DEFAULT 0 CHECK (batch_reinvestment_target_usd >= 0),
+  reinvestment_percent numeric(5,2) NOT NULL DEFAULT 30 CHECK (reinvestment_percent >= 0 AND reinvestment_percent <= 100),
+  partner_1_name text NOT NULL DEFAULT 'Diego',
+  partner_1_pct numeric(5,2) NOT NULL DEFAULT 33.34 CHECK (partner_1_pct >= 0 AND partner_1_pct <= 100),
+  partner_2_name text NOT NULL DEFAULT 'Sebastian',
+  partner_2_pct numeric(5,2) NOT NULL DEFAULT 33.33 CHECK (partner_2_pct >= 0 AND partner_2_pct <= 100),
+  partner_3_name text NOT NULL DEFAULT 'Operador 3',
+  partner_3_pct numeric(5,2) NOT NULL DEFAULT 33.33 CHECK (partner_3_pct >= 0 AND partner_3_pct <= 100),
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 
@@ -135,7 +146,9 @@ CREATE OR REPLACE FUNCTION public.create_order_atomic(
   p_payment_method_id uuid,
   p_payment_method_name text,
   p_voucher_url text,
-  p_items jsonb
+  p_items jsonb,
+  p_customer_id_doc_enc text DEFAULT '',
+  p_customer_age integer DEFAULT NULL
 )
 RETURNS TABLE(order_id uuid, order_code text, total_usd numeric, status text, created_at timestamptz)
 LANGUAGE plpgsql
@@ -182,12 +195,14 @@ BEGIN
   -- Insert order
   INSERT INTO public.orders (
     order_code, customer_first_name, customer_last_name, customer_phone_enc,
+    customer_id_doc_enc, customer_age,
     delivery_lat, delivery_lng, delivery_address_enc,
     payment_method_id, payment_method_name, voucher_url,
     total_usd, total_cost_usd, status
   )
   VALUES (
     p_order_code, p_customer_first_name, p_customer_last_name, p_customer_phone_enc,
+    COALESCE(p_customer_id_doc_enc, ''), p_customer_age,
     p_delivery_lat, p_delivery_lng, p_delivery_address_enc,
     p_payment_method_id, p_payment_method_name, p_voucher_url,
     v_total_usd, v_total_cost_usd, 'pending'
@@ -307,6 +322,10 @@ ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO storage.buckets (id, name, public)
 VALUES ('payment-vouchers', 'payment-vouchers', true)
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO storage.buckets (id, name, public)
+VALUES ('product-models', 'product-models', true)
 ON CONFLICT (id) DO NOTHING;
 
 -- 15. Initial Seed Data (6 iPhone AirPods + Store Settings)

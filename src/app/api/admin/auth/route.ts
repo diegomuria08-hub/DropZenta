@@ -3,8 +3,8 @@ import {
   ADMIN_COOKIE_NAME,
   createSessionToken,
   verifyAdminCredential,
-} from "@/backend/lib/auth";
-import { requireAdminOperator } from "@/backend/lib/admin-guard";
+} from "@backend/lib/auth";
+import { requireAdminOperator } from "@backend/lib/admin-guard";
 
 export async function GET() {
   const { operator, errorResponse } = await requireAdminOperator();

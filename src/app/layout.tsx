@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import "@/frontend/styles/globals.css";
+import "@frontend/styles/globals.css";
 
 export const metadata: Metadata = {
   title: "DropZenta | Compra · Disfruta · Repite",

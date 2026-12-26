@@ -1,31 +1,32 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
-import { decryptField, encryptField, isEncrypted } from "@/backend/lib/crypto";
+import { decryptField, encryptField, isEncrypted } from "@backend/lib/crypto";
 import {
   createSessionToken,
   verifyAdminCredential,
   verifySessionToken,
-} from "@/backend/lib/auth";
+} from "@backend/lib/auth";
 import {
   isValidCategory3D,
   isValidOrderStatus,
   validateCoordinates,
   validateImageFile,
   validateVenezuelanPhone,
-} from "@/shared/lib/validation";
-import { computeAdminAnalytics } from "@/backend/lib/analytics";
+} from "@frontend/lib/validation";
+import { computeAdminAnalytics } from "@backend/lib/analytics";
+import { computeSimpleFinance } from "@backend/lib/finance";
 import {
   generateOrderCode,
   mapOrderFromDb,
   mapPaymentMethodFromDb,
   mapSupplierFromDb,
   prepareEncryptedOrderFields,
-} from "@/backend/lib/store-service";
+} from "@backend/lib/store-service";
 import {
   buildCustomerWhatsAppUrl,
   buildOrderStatusWhatsAppMessage,
   normalizeVePhoneForWhatsApp,
-} from "@/frontend/lib/whatsapp";
+} from "@frontend/lib/whatsapp";
 
 const TEST_KEY = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
 const TEST_SECRET = "dropzenta-test-session-secret";
@@ -249,7 +250,7 @@ describe("DropZenta Core Services & APIs (12 Tests)", () => {
   // 12. API route test: POST /api/orders validates input and handles atomic stock conflict (409)
   it("12. POST /api/orders validates Venezuelan phone and returns 409 on stock depletion", async () => {
     vi.resetModules();
-    vi.doMock("@/backend/lib/supabase-server", () => ({
+    vi.doMock("@backend/lib/supabase-server", () => ({
       getSupabaseServerClient: () => ({
         from: () => ({
           select: () => ({
@@ -275,6 +276,8 @@ describe("DropZenta Core Services & APIs (12 Tests)", () => {
       body: JSON.stringify({
         customerFirstName: "Ana",
         customerLastName: "Gómez",
+        customerIdDoc: "V-12345678",
+        customerAge: 24,
         customerPhone: "123",
         paymentMethodId: "pm-1",
         voucherUrl: "https://example.com/v.jpg",
@@ -289,6 +292,8 @@ describe("DropZenta Core Services & APIs (12 Tests)", () => {
       body: JSON.stringify({
         customerFirstName: "Ana",
         customerLastName: "Gómez",
+        customerIdDoc: "V-12345678",
+        customerAge: 24,
         customerPhone: "0412-5559988",
         deliveryLat: 10.48,
         deliveryLng: -66.9,
@@ -300,7 +305,7 @@ describe("DropZenta Core Services & APIs (12 Tests)", () => {
     const conflictRes = await POST(stockConflictReq);
     expect(conflictRes.status).toBe(409);
 
-    vi.doUnmock("@/backend/lib/supabase-server");
+    vi.doUnmock("@backend/lib/supabase-server");
   });
 
   // 13. WhatsApp order status notification messages & VE phone normalization
@@ -349,5 +354,53 @@ describe("DropZenta Core Services & APIs (12 Tests)", () => {
     expect(new Set([msgPending, msgConfirmed, msgDispatched, msgDelivered, msgCancelled]).size).toBe(5);
     expect(msgDispatched).toContain("DESPACHADO");
     expect(buildCustomerWhatsAppUrl(baseOrder)).toContain("https://wa.me/584121422167?text=");
+  });
+
+  // 14. Simple dollar-based finance: restock plan & 3-partner split / out-of-pocket
+  it("14. computeSimpleFinance computes net profit, restock plan, and equal 3-partner split or deficit", () => {
+    const orders = [
+      {
+        total_usd: 100,
+        total_cost_usd: 40,
+        status: "delivered" as const,
+        created_at: "2026-12-25T15:00:00Z",
+      },
+      {
+        total_usd: 50,
+        total_cost_usd: 20,
+        status: "cancelled" as const, // excluded
+        created_at: "2026-12-25T15:10:00Z",
+      },
+    ];
+    const products = [
+      { id: "p1", name: "Airpods Pro 2", image_url: "", stock: 2, cost_usd: 10, restock_qty: 4 },
+      { id: "p2", name: "Forros iPhone", image_url: "", stock: 5, cost_usd: 4, restock_qty: 5 },
+    ];
+    const settings = {
+      partner_1_name: "Diego",
+      partner_2_name: "Sebastian",
+      partner_3_name: "Operador 3",
+    };
+
+    // Surplus case: 100 sales - (4*10 + 5*4 = 60 restock) = 40 left
+    const surplus = computeSimpleFinance(orders, products, settings, "all");
+    expect(surplus.grossRevenueUsd).toBe(100);
+    expect(surplus.investedSoldUsd).toBe(40);
+    expect(surplus.netProfitUsd).toBe(60);
+    expect(surplus.totalRestockUsd).toBe(60);
+    expect(surplus.cashAfterRestockUsd).toBe(40);
+    expect(surplus.outOfPocketTotalUsd).toBe(0);
+    expect(surplus.perPartnerUsd).toBe(13.33);
+
+    // Deficit case: restock 12 Airpods ($120) with only $100 sales -> $20 out-of-pocket
+    const deficit = computeSimpleFinance(
+      orders,
+      [{ id: "p1", name: "Airpods Pro 2", image_url: "", stock: 2, cost_usd: 10, restock_qty: 12 }],
+      settings,
+      "all"
+    );
+    expect(deficit.cashAfterRestockUsd).toBe(-20);
+    expect(deficit.outOfPocketTotalUsd).toBe(20);
+    expect(deficit.perPartnerUsd).toBe(6.67);
   });
 });

@@ -1,4 +1,4 @@
-import type { Category3D, OrderStatus, PaymentMethodType } from "@/shared/types/database";
+import type { Category3D, OrderStatus, PaymentMethodType } from "@backend/types/database";
 
 const ALLOWED_IMAGE_TYPES = new Set([
   "image/jpeg",
@@ -12,6 +12,15 @@ export function validateVenezuelanPhone(phone: string): boolean {
   const cleaned = phone.replace(/[\s\-()]/g, "");
   // Matches 0412/0414/0424/0416/0426xxxxxxx or +58412xxxxxxx or 58412xxxxxxx
   return /^(\+?58|0)?(412|414|424|416|426|2\d{2})\d{7}$/.test(cleaned);
+}
+
+export function validateVenezuelanIdDoc(idDoc: string): boolean {
+  const cleaned = idDoc.replace(/[\s.\-]/g, "").toUpperCase();
+  return /^[VEJ]?\d{6,9}$/.test(cleaned);
+}
+
+export function validateCustomerAge(age: number): boolean {
+  return Number.isInteger(age) && age >= 10 && age <= 120;
 }
 
 export function validateCoordinates(

@@ -1,4 +1,4 @@
-import type { AdminAnalytics, Order, Product } from "@/shared/types/database";
+import type { AdminAnalytics, Order, Product } from "@backend/types/database";
 
 const CARACAS_OFFSET_MS = -4 * 60 * 60 * 1000; // America/Caracas (UTC-4)
 

@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { requireAdminOperator } from "@/backend/lib/admin-guard";
-import { encryptField } from "@/backend/lib/crypto";
-import { mapSupplierFromDb } from "@/backend/lib/store-service";
-import { getSupabaseServerClient } from "@/backend/lib/supabase-server";
+import { requireAdminOperator } from "@backend/lib/admin-guard";
+import { encryptField } from "@backend/lib/crypto";
+import { mapSupplierFromDb } from "@backend/lib/store-service";
+import { getSupabaseServerClient } from "@backend/lib/supabase-server";
 
 export async function GET() {
   const { errorResponse } = await requireAdminOperator();

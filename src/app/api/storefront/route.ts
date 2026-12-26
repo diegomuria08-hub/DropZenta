@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { getSupabaseServerClient } from "@/backend/lib/supabase-server";
-import { mapPaymentMethodFromDb } from "@/backend/lib/store-service";
+import { getSupabaseServerClient } from "@backend/lib/supabase-server";
+import { mapPaymentMethodFromDb } from "@backend/lib/store-service";
 
 export const dynamic = "force-dynamic";
 

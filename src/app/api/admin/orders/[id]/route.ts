@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { requireAdminOperator } from "@/backend/lib/admin-guard";
-import { mapOrderFromDb } from "@/backend/lib/store-service";
-import { getSupabaseServerClient } from "@/backend/lib/supabase-server";
-import { isValidOrderStatus } from "@/shared/lib/validation";
+import { requireAdminOperator } from "@backend/lib/admin-guard";
+import { mapOrderFromDb } from "@backend/lib/store-service";
+import { getSupabaseServerClient } from "@backend/lib/supabase-server";
+import { isValidOrderStatus } from "@frontend/lib/validation";
 
 export async function PATCH(
   req: NextRequest,

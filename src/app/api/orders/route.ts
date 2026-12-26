@@ -1,17 +1,21 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getSupabaseServerClient } from "@/backend/lib/supabase-server";
+import { getSupabaseServerClient } from "@backend/lib/supabase-server";
 import {
   generateOrderCode,
   prepareEncryptedOrderFields,
-} from "@/backend/lib/store-service";
+} from "@backend/lib/store-service";
 import {
   validateCoordinates,
+  validateCustomerAge,
+  validateVenezuelanIdDoc,
   validateVenezuelanPhone,
-} from "@/shared/lib/validation";
+} from "@frontend/lib/validation";
 
 interface OrderPayload {
   customerFirstName: string;
   customerLastName: string;
+  customerIdDoc: string;
+  customerAge: number;
   customerPhone: string;
   deliveryLat?: number | null;
   deliveryLng?: number | null;
@@ -28,12 +32,30 @@ export async function POST(req: NextRequest) {
     if (
       !body.customerFirstName?.trim() ||
       !body.customerLastName?.trim() ||
+      !body.customerIdDoc?.trim() ||
+      body.customerAge === undefined ||
+      body.customerAge === null ||
       !body.customerPhone?.trim() ||
       !body.paymentMethodId?.trim() ||
       !body.voucherUrl?.trim()
     ) {
       return NextResponse.json(
-        { error: "Completa nombre, apellido, teléfono, método de pago y comprobante." },
+        { error: "Completa nombre, apellido, cédula, edad, teléfono, método de pago y comprobante." },
+        { status: 400 }
+      );
+    }
+
+    if (!validateVenezuelanIdDoc(body.customerIdDoc)) {
+      return NextResponse.json(
+        { error: "Ingresa una cédula de identidad válida (ej. V-12345678)." },
+        { status: 400 }
+      );
+    }
+
+    const parsedAge = Number(body.customerAge);
+    if (!validateCustomerAge(parsedAge)) {
+      return NextResponse.json(
+        { error: "Ingresa una edad válida (entre 10 y 120 años)." },
         { status: 400 }
       );
     }
@@ -76,6 +98,7 @@ export async function POST(req: NextRequest) {
 
     const encrypted = prepareEncryptedOrderFields({
       customerPhone: body.customerPhone,
+      customerIdDoc: body.customerIdDoc,
       deliveryAddress: body.deliveryAddress ?? "",
     });
 
@@ -86,6 +109,8 @@ export async function POST(req: NextRequest) {
       p_customer_first_name: body.customerFirstName.trim(),
       p_customer_last_name: body.customerLastName.trim(),
       p_customer_phone_enc: encrypted.customer_phone_enc,
+      p_customer_id_doc_enc: encrypted.customer_id_doc_enc,
+      p_customer_age: parsedAge,
       p_delivery_lat: body.deliveryLat ?? null,
       p_delivery_lng: body.deliveryLng ?? null,
       p_delivery_address_enc: encrypted.delivery_address_enc,

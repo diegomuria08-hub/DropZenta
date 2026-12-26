@@ -2,7 +2,7 @@
 export default {
   content: [
     "./src/app/**/*.{js,ts,jsx,tsx,mdx}",
-    "./src/frontend/**/*.{js,ts,jsx,tsx,mdx}",
+    "./frontend/**/*.{js,ts,jsx,tsx,mdx}",
   ],
   theme: {
     extend: {},

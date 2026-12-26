@@ -9,14 +9,14 @@ import {
   Package,
   X,
 } from "lucide-react";
-import { Product3DViewer } from "@/frontend/components/storefront/Product3DViewer";
-import { CheckoutModal } from "@/frontend/components/storefront/CheckoutModal";
-import { ProductGalleryModal } from "@/frontend/components/storefront/ProductGalleryModal";
+import { Product3DViewer } from "@frontend/components/storefront/Product3DViewer";
+import { CheckoutModal } from "@frontend/components/storefront/CheckoutModal";
+import { ProductGalleryModal } from "@frontend/components/storefront/ProductGalleryModal";
 import type {
   PaymentMethod,
   PublicProduct,
   StoreSettings,
-} from "@/shared/types/database";
+} from "@backend/types/database";
 
 export default function StorefrontPage() {
   const [products, setProducts] = useState<PublicProduct[]>([]);
@@ -253,8 +253,8 @@ export default function StorefrontPage() {
 
       {/* Modal 3D (se abre solo al pulsar "Ver en 3D" dentro de un producto) */}
       {viewer3DProduct && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-3 sm:p-6 backdrop-blur-md">
-          <div className="relative w-full max-w-2xl space-y-3 rounded-3xl border border-[#1e2923] bg-[#0a0c0b] p-4 sm:p-5 shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-2 sm:p-6 backdrop-blur-md">
+          <div className="relative max-h-[94dvh] w-full max-w-2xl overflow-y-auto space-y-3 rounded-3xl border border-[#1e2923] bg-[#0a0c0b] p-4 sm:p-5 shadow-2xl">
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="text-base sm:text-lg font-bold text-white">
