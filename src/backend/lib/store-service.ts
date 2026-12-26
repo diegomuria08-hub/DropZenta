@@ -1,5 +1,5 @@
-import { decryptField, encryptField } from "@/lib/crypto";
-import type { Order, PaymentMethod, Supplier } from "@/types/database";
+import { decryptField, encryptField } from "@/backend/lib/crypto";
+import type { Order, PaymentMethod, Supplier } from "@/shared/types/database";
 
 export function generateOrderCode(now: Date = new Date()): string {
   const y = now.getUTCFullYear();

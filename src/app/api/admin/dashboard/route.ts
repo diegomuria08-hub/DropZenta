@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
-import { requireAdminOperator } from "@/lib/admin-guard";
-import { computeAdminAnalytics } from "@/lib/analytics";
+import { requireAdminOperator } from "@/backend/lib/admin-guard";
+import { computeAdminAnalytics } from "@/backend/lib/analytics";
 import {
   mapOrderFromDb,
   mapPaymentMethodFromDb,
   mapSupplierFromDb,
-} from "@/lib/store-service";
-import { getSupabaseServerClient } from "@/lib/supabase-server";
+} from "@/backend/lib/store-service";
+import { getSupabaseServerClient } from "@/backend/lib/supabase-server";
 
 export const dynamic = "force-dynamic";
 

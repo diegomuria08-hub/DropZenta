@@ -13,8 +13,8 @@ import {
 } from "@react-three/drei";
 import * as THREE from "three";
 import { Box, Lock, RotateCcw, Sparkles, Unlock } from "lucide-react";
-import type { Category3D } from "@/types/database";
-import { inferCategory3DFromName } from "@/lib/validation";
+import type { Category3D } from "@/shared/types/database";
+import { inferCategory3DFromName } from "@/shared/lib/validation";
 
 interface ModelProps {
   category: Category3D;

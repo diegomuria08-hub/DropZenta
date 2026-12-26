@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getSupabaseServerClient } from "@/lib/supabase-server";
-import { validateImageFile } from "@/lib/validation";
+import { getSupabaseServerClient } from "@/backend/lib/supabase-server";
+import { validateImageFile } from "@/shared/lib/validation";
 
 export async function POST(req: NextRequest) {
   try {

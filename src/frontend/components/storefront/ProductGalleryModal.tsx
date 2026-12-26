@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { Box, ChevronLeft, ChevronRight, ShoppingBag, X } from "lucide-react";
-import type { PublicProduct } from "@/types/database";
+import type { PublicProduct } from "@/shared/types/database";
 
 interface ProductGalleryModalProps {
   product: PublicProduct | null;

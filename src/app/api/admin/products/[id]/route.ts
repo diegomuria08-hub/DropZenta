@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { requireAdminOperator } from "@/lib/admin-guard";
-import { getSupabaseServerClient } from "@/lib/supabase-server";
-import { isValidCategory3D } from "@/lib/validation";
+import { requireAdminOperator } from "@/backend/lib/admin-guard";
+import { getSupabaseServerClient } from "@/backend/lib/supabase-server";
+import { isValidCategory3D } from "@/shared/lib/validation";
 
 export async function PATCH(
   req: NextRequest,

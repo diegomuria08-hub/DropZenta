@@ -1,4 +1,4 @@
-import type { Category3D, OrderStatus, PaymentMethodType } from "@/types/database";
+import type { Category3D, OrderStatus, PaymentMethodType } from "@/shared/types/database";
 
 const ALLOWED_IMAGE_TYPES = new Set([
   "image/jpeg",

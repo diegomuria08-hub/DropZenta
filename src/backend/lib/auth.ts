@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import type { AdminOperator } from "@/types/database";
+import type { AdminOperator } from "@/shared/types/database";
 
 export const ADMIN_COOKIE_NAME = "dz_admin_session";
 const SESSION_TTL_SECONDS = 60 * 60 * 12; // 12 hours

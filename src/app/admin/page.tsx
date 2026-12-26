@@ -23,11 +23,11 @@ import {
   Upload,
   Users,
 } from "lucide-react";
-import { getSupabaseBrowserClient } from "@/lib/supabase-client";
+import { getSupabaseBrowserClient } from "@/frontend/lib/supabase-client";
 import {
   ORDER_STATUS_LABELS,
   buildCustomerWhatsAppUrl,
-} from "@/lib/whatsapp";
+} from "@/frontend/lib/whatsapp";
 import type {
   AdminAnalytics,
   AdminOperator,
@@ -39,7 +39,7 @@ import type {
   Product,
   StoreSettings,
   Supplier,
-} from "@/types/database";
+} from "@/shared/types/database";
 
 type AdminTab = "orders" | "products" | "payments" | "suppliers" | "settings";
 

@@ -1,31 +1,31 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
-import { decryptField, encryptField, isEncrypted } from "@/lib/crypto";
+import { decryptField, encryptField, isEncrypted } from "@/backend/lib/crypto";
 import {
   createSessionToken,
   verifyAdminCredential,
   verifySessionToken,
-} from "@/lib/auth";
+} from "@/backend/lib/auth";
 import {
   isValidCategory3D,
   isValidOrderStatus,
   validateCoordinates,
   validateImageFile,
   validateVenezuelanPhone,
-} from "@/lib/validation";
-import { computeAdminAnalytics } from "@/lib/analytics";
+} from "@/shared/lib/validation";
+import { computeAdminAnalytics } from "@/backend/lib/analytics";
 import {
   generateOrderCode,
   mapOrderFromDb,
   mapPaymentMethodFromDb,
   mapSupplierFromDb,
   prepareEncryptedOrderFields,
-} from "@/lib/store-service";
+} from "@/backend/lib/store-service";
 import {
   buildCustomerWhatsAppUrl,
   buildOrderStatusWhatsAppMessage,
   normalizeVePhoneForWhatsApp,
-} from "@/lib/whatsapp";
+} from "@/frontend/lib/whatsapp";
 
 const TEST_KEY = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
 const TEST_SECRET = "dropzenta-test-session-secret";
@@ -249,7 +249,7 @@ describe("DropZenta Core Services & APIs (12 Tests)", () => {
   // 12. API route test: POST /api/orders validates input and handles atomic stock conflict (409)
   it("12. POST /api/orders validates Venezuelan phone and returns 409 on stock depletion", async () => {
     vi.resetModules();
-    vi.doMock("@/lib/supabase-server", () => ({
+    vi.doMock("@/backend/lib/supabase-server", () => ({
       getSupabaseServerClient: () => ({
         from: () => ({
           select: () => ({
@@ -300,7 +300,7 @@ describe("DropZenta Core Services & APIs (12 Tests)", () => {
     const conflictRes = await POST(stockConflictReq);
     expect(conflictRes.status).toBe(409);
 
-    vi.doUnmock("@/lib/supabase-server");
+    vi.doUnmock("@/backend/lib/supabase-server");
   });
 
   // 13. WhatsApp order status notification messages & VE phone normalization

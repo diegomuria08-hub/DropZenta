@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { requireAdminOperator } from "@/lib/admin-guard";
-import { getSupabaseServerClient } from "@/lib/supabase-server";
-import { inferCategory3DFromName, isValidCategory3D, slugify } from "@/lib/validation";
+import { requireAdminOperator } from "@/backend/lib/admin-guard";
+import { getSupabaseServerClient } from "@/backend/lib/supabase-server";
+import { inferCategory3DFromName, isValidCategory3D, slugify } from "@/shared/lib/validation";
 
 export async function GET() {
   const { errorResponse } = await requireAdminOperator();

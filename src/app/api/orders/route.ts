@@ -1,13 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getSupabaseServerClient } from "@/lib/supabase-server";
+import { getSupabaseServerClient } from "@/backend/lib/supabase-server";
 import {
   generateOrderCode,
   prepareEncryptedOrderFields,
-} from "@/lib/store-service";
+} from "@/backend/lib/store-service";
 import {
   validateCoordinates,
   validateVenezuelanPhone,
-} from "@/lib/validation";
+} from "@/shared/lib/validation";
 
 interface OrderPayload {
   customerFirstName: string;

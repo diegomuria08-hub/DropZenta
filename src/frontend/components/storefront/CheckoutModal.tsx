@@ -9,7 +9,7 @@ import {
   Upload,
   X,
 } from "lucide-react";
-import type { PaymentMethod, PublicProduct } from "@/types/database";
+import type { PaymentMethod, PublicProduct } from "@/shared/types/database";
 
 interface CheckoutModalProps {
   product: PublicProduct | null;

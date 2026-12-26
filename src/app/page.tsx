@@ -9,14 +9,14 @@ import {
   Package,
   X,
 } from "lucide-react";
-import { Product3DViewer } from "@/components/storefront/Product3DViewer";
-import { CheckoutModal } from "@/components/storefront/CheckoutModal";
-import { ProductGalleryModal } from "@/components/storefront/ProductGalleryModal";
+import { Product3DViewer } from "@/frontend/components/storefront/Product3DViewer";
+import { CheckoutModal } from "@/frontend/components/storefront/CheckoutModal";
+import { ProductGalleryModal } from "@/frontend/components/storefront/ProductGalleryModal";
 import type {
   PaymentMethod,
   PublicProduct,
   StoreSettings,
-} from "@/types/database";
+} from "@/shared/types/database";
 
 export default function StorefrontPage() {
   const [products, setProducts] = useState<PublicProduct[]>([]);

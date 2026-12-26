@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { requireAdminOperator } from "@/lib/admin-guard";
-import { getSupabaseServerClient } from "@/lib/supabase-server";
+import { requireAdminOperator } from "@/backend/lib/admin-guard";
+import { getSupabaseServerClient } from "@/backend/lib/supabase-server";
 
 export async function PATCH(req: NextRequest) {
   const { errorResponse } = await requireAdminOperator();

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { requireAdminOperator } from "@/lib/admin-guard";
-import { getSupabaseServerClient } from "@/lib/supabase-server";
-import { validateImageFile } from "@/lib/validation";
+import { requireAdminOperator } from "@/backend/lib/admin-guard";
+import { getSupabaseServerClient } from "@/backend/lib/supabase-server";
+import { validateImageFile } from "@/shared/lib/validation";
 
 export async function POST(req: NextRequest) {
   const { errorResponse } = await requireAdminOperator();
